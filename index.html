@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Fortress 12</title>
+  <style>
+    :root{--ink:#172234;--paper:#f3eddf;--gold:#dcae50;--green:#607d67;--red:#b95d4a}
+    *{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Georgia,'Times New Roman',serif;background:#1d2a29;color:var(--ink)}
+    button{font:700 14px Georgia,serif;cursor:pointer}
+    #game{position:relative;width:100vw;height:100vh;display:grid;grid-template-columns:minmax(0,1fr) 220px;background:#1d2a29}
+    #boardWrap{position:relative;min-width:0;overflow:hidden;border-right:5px solid #172234}
+    canvas{width:100%;height:100%;display:block;touch-action:none}
+    #hud{position:absolute;left:18px;right:18px;top:14px;height:58px;display:flex;justify-content:space-between;pointer-events:none}
+    .stat{height:58px;min-width:150px;padding:8px 15px 7px;background:rgba(243,237,223,.94);border:2px solid #172234;border-radius:4px;box-shadow:0 3px 0 rgba(23,34,52,.35);color:var(--ink)}
+    .stat label{display:block;font:700 10px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#66705f}.stat b{font-size:25px;line-height:26px}.stat .heart{color:#b95d4a}.stat .coin{color:#bd8c32}
+    #side{background:#f1ead8;padding:14px 13px;display:flex;flex-direction:column;gap:10px;border-left:2px solid #526257}
+    .brand{height:67px;border-bottom:2px solid #b4aa91;display:flex;align-items:center}.brandMark{width:43px;height:43px;border:3px solid #172234;border-radius:50%;display:grid;place-items:center;margin-right:9px}.brandMark:before{content:'◆';font-size:20px}.brand h1{font-size:20px;line-height:17px;margin:0;letter-spacing:1px}.brand small{font:700 9px Arial,sans-serif;letter-spacing:3px;color:#7b806f}
+    .sectionTitle{font:700 10px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#777a69;margin:1px 0 -2px}
+    .towerCard{height:78px;border:2px solid #9d9b83;border-radius:5px;background:#e8dfc8;padding:7px 8px;display:grid;grid-template-columns:48px 1fr;align-items:center;text-align:left;color:var(--ink);box-shadow:0 2px 0 #c6bea7}
+    .towerCard:hover,.towerCard.active{border-color:#172234;background:#f7f1df}.towerCard.active{box-shadow:0 0 0 2px #dcae50}.towerIcon{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:2px solid #26372f;background:#71866d;font-size:23px}.towerCard[data-type="bolt"] .towerIcon{background:#7e9fa1}.towerCard[data-type="cannon"] .towerIcon{background:#ad795b}.towerCard strong{display:block;font-size:16px}.towerCard span{display:block;font:700 10px Arial,sans-serif;color:#777a69;margin-top:3px}.towerCard em{float:right;font-style:normal;color:#b07924}
+    #waveBox{margin-top:auto;border-top:2px solid #b4aa91;padding-top:9px}.waveRow{display:flex;justify-content:space-between;align-items:center}.waveRow strong{font-size:15px}.speed{display:flex;gap:5px}.speed button{width:31px;height:28px;border:1px solid #9d9b83;background:#e8dfc8;border-radius:3px}.speed button.active{background:#172234;color:#fff}
+    #startWave{width:100%;height:42px;margin-top:8px;border:2px solid #172234;border-radius:4px;background:#607d67;color:#fff;box-shadow:0 3px 0 #3d5545}#startWave:disabled{opacity:.5;cursor:default}
+    #message{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;width:min(420px,80%);text-align:center;background:rgba(243,237,223,.96);border:3px solid #172234;padding:24px;border-radius:6px;box-shadow:8px 8px 0 rgba(23,34,52,.25);z-index:5}#message h2{margin:0 0 8px;font-size:30px}#message p{margin:0 0 16px}#message button{height:38px;padding:0 18px;border:2px solid #172234;background:#607d67;color:white;border-radius:3px}
+    @media(max-width:720px){#game{grid-template-columns:1fr 128px}#side{padding:8px 7px}.brand{height:48px}.brandMark{width:35px;height:35px}.brand h1{font-size:14px}.brand small{display:none}.towerCard{height:66px;grid-template-columns:38px 1fr;padding:5px}.towerIcon{width:34px;height:34px;font-size:18px}.towerCard strong{font-size:13px}.towerCard span{font-size:8px}.stat{height:48px;min-width:86px;padding:6px 8px}.stat b{font-size:19px}.stat label{font-size:8px}.stat:nth-child(2){display:none}.stat{min-width:98px}.brand{margin-bottom:0}.sectionTitle{display:none}#hud{left:8px;right:8px;top:8px}#side .towerCard{width:112px}#startWave{height:38px;font-size:12px}}
+  </style>
+</head>
+<body>
+<div id="game">
+  <div id="boardWrap"><canvas id="c"></canvas><div id="hud"><div class="stat"><label>Fortress</label><b class="heart">♥ <span id="lives">20</span></b></div><div class="stat"><label>Wave</label><b id="wave">01 / 12</b></div><div class="stat"><label>Coin</label><b class="coin">$ <span id="coins">260</span></b></div></div><div id="message"><h2 id="msgTitle">Fortress Fallen</h2><p id="msgText">The raiders broke through.</p><button id="restart">Try Again</button></div></div>
+  <aside id="side"><div class="brand"><div class="brandMark"></div><div><h1>FORTRESS</h1><small>DEFENSE XII</small></div></div><div class="sectionTitle">Build Towers</div>
+    <button class="towerCard active" data-type="ranger"><div class="towerIcon">♞</div><div><strong>Ranger</strong><span>FAST · 60<em>$70</em></span></div></button>
+    <button class="towerCard" data-type="bolt"><div class="towerIcon">♜</div><div><strong>Archer</strong><span>RANGE · 70<em>$90</em></span></div></button>
+    <button class="towerCard" data-type="cannon"><div class="towerIcon">♟</div><div><strong>Cannon</strong><span>POWER · 80<em>$140</em></span></div></button>
+    <div id="waveBox"><div class="waveRow"><strong id="waveName">WAVE 1</strong><div class="speed"><button class="active" data-speed="1">1×</button><button data-speed="2">2×</button></div></div><button id="startWave">START WAVE</button></div>
+  </aside>
+</div>
+<script>
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d'),wrap=document.getElementById('boardWrap');
+let W,H,scale=1,selected='ranger',coins=260,lives=20,wave=1,waveActive=false,speed=1,gameOver=false;
+const towers=[],enemies=[],projectiles=[],effects=[];
+const path=[[-.08,.72],[.12,.72],[.12,.42],[.34,.42],[.34,.68],[.58,.68],[.58,.27],[.82,.27],[.82,.48],[1.08,.48]];
+function resize(){const r=wrap.getBoundingClientRect();canvas.width=r.width*devicePixelRatio;canvas.height=r.height*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);W=r.width;H=r.height} addEventListener('resize',resize);resize();
+const pts=()=>path.map(p=>({x:p[0]*W,y:p[1]*H}));
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function pathDist(p){let d=dist(p,pts()[0]);for(let i=1;i<pts().length;i++)d+=dist(pts()[i-1],pts()[i]);return d}
+function pointOnPath(t){const p=pts(),lens=[],total=pts().reduce((n,q,i)=>i? n+dist(p[i-1],q):n,0);t*=total;let d=0;for(let i=1;i<p.length;i++){let seg=dist(p[i-1],p[i]);if(d+seg>=t){let f=(t-d)/seg;return{x:p[i-1].x+(p[i].x-p[i-1].x)*f,y:p[i-1].y+(p[i].y-p[i-1].y)*f}}d+=seg}return p[p.length-1]}
+const types={ranger:{cost:70,range:115,rate:.42,dmg:10,color:'#708a77',bullet:'#d5ce99'},bolt:{cost:90,range:145,rate:.75,dmg:22,color:'#73979c',bullet:'#dce4d0'},cannon:{cost:140,range:125,rate:1.25,dmg:48,color:'#9c684f',bullet:'#efc06c'}};
+let spawnRemaining=0,spawnTimer=0;
+function startWave(){if(waveActive||gameOver)return;waveActive=true;spawnRemaining=7+wave*2;spawnTimer=0;document.getElementById('startWave').disabled=true}
+function spawnEnemy(){const boss=spawnRemaining===1&&wave%3===0;enemies.push({x:pts()[0].x,y:pts()[0].y,progress:0,r:boss?15:10,hp:boss?180+wave*28:38+wave*9,maxHp:boss?180+wave*28:38+wave*9,speed:(boss?24:30)+wave*1.5,boss})}
+function update(dt){dt=Math.min(dt,.035)*speed;if(waveActive){spawnTimer-=dt;if(spawnTimer<=0&&spawnRemaining>0){spawnEnemy();spawnRemaining--;spawnTimer=.65}if(spawnRemaining===0&&enemies.length===0){waveActive=false;coins+=35+wave*5;if(wave>=12){endGame(true);return}wave++;updateUI();document.getElementById('startWave').disabled=false}}
+ for(let i=enemies.length-1;i>=0;i--){let e=enemies[i];e.progress+=e.speed*dt;let pos=pointOnProgress(e.progress);e.x=pos.x;e.y=pos.y;if(pos.done){enemies.splice(i,1);lives-=e.boss?3:1;updateUI();if(lives<=0)endGame(false)}}
+ for(const t of towers){t.cool-=dt;if(t.cool<=0){let target=null,bd=t.range*t.range;for(const e of enemies){let d=(e.x-t.x)**2+(e.y-t.y)**2;if(d<bd){target=e;bd=d}}if(target){let ty=types[t.type];projectiles.push({x:t.x,y:t.y,target,damage:ty.dmg,color:ty.bullet,speed:ty.type==='cannon'?240:330});t.cool=ty.rate;t.angle=Math.atan2(target.y-t.y,target.x-t.x)}}}
+ for(let i=projectiles.length-1;i>=0;i--){let p=projectiles[i];if(!p.target||!enemies.includes(p.target)){projectiles.splice(i,1);continue}let dx=p.target.x-p.x,dy=p.target.y-p.y,d=Math.hypot(dx,dy);if(d<12){p.target.hp-=p.damage;effects.push({x:p.target.x,y:p.target.y,life:.25,max:.25});if(p.target.hp<=0){let ei=enemies.indexOf(p.target);if(ei>=0){coins+=p.target.boss?35:12;enemies.splice(ei,1);updateUI()}}projectiles.splice(i,1)}else{p.x+=dx/d*p.speed*dt;p.y+=dy/d*p.speed*dt}}
+ for(let i=effects.length-1;i>=0;i--){effects[i].life-=dt;if(effects[i].life<=0)effects.splice(i,1)} }
+function pointOnProgress(distance){const p=pts(),lens=[];let total=0;for(let i=1;i<p.length;i++){let l=dist(p[i-1],p[i]);lens.push(l);total+=l}let left=distance;if(left>=total)return{x:p[p.length-1].x,y:p[p.length-1].y,done:true};for(let i=1;i<p.length;i++){let l=lens[i-1];if(left<=l){let f=left/l;return{x:p[i-1].x+(p[i].x-p[i-1].x)*f,y:p[i-1].y+(p[i].y-p[i-1].y)*f,done:false}}left-=l}}
+function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#7d9177';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(224,218,192,.18)';for(let x=-30;x<W;x+=58)for(let y=-30;y<H;y+=58){ctx.fillRect(x+(Math.round(y/58)%2)*29,y,2,2)}
+ const p=pts();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#c9bf9d';ctx.lineWidth=Math.min(W,H)*.09;ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);for(let i=1;i<p.length;i++)ctx.lineTo(p[i].x,p[i].y);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.setLineDash([10,12]);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#667b64';ctx.beginPath();ctx.arc(p[0].x,p[0].y,22,0,7);ctx.fill();ctx.fillStyle='#d9d0ad';ctx.font='bold 15px Georgia';ctx.fillText('IN',p[0].x-10,p[0].y+5);ctx.fillStyle='#6f6254';ctx.beginPath();ctx.arc(p[p.length-1].x,p[p.length-1].y,26,0,7);ctx.fill();ctx.fillStyle='#e6dba9';ctx.fillRect(p[p.length-1].x-20,p[p.length-1].y-17,40,34);ctx.strokeStyle='#172234';ctx.strokeRect(p[p.length-1].x-20,p[p.length-1].y-17,40,34);
+ for(const t of towers)drawTower(t);for(const e of enemies)drawEnemy(e);for(const p of projectiles){ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,4,0,7);ctx.fill()}for(const f of effects){ctx.globalAlpha=f.life/f.max;ctx.fillStyle='#e9c868';ctx.beginPath();ctx.arc(f.x,f.y,14*(1-f.life/f.max)+4,0,7);ctx.fill();ctx.globalAlpha=1}
+ if(selected&&hover){ctx.strokeStyle='rgba(23,34,52,.7)';ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(hover.x,hover.y,types[selected].range,0,7);ctx.stroke();ctx.setLineDash([])}}
+function drawTower(t){const ty=types[t.type];ctx.save();ctx.translate(t.x,t.y);ctx.fillStyle='#4d594d';ctx.beginPath();ctx.ellipse(0,8,23,10,0,0,7);ctx.fill();ctx.fillStyle=ty.color;ctx.beginPath();ctx.arc(0,0,18,0,7);ctx.fill();ctx.strokeStyle='#26372f';ctx.lineWidth=3;ctx.stroke();ctx.rotate(t.angle||-Math.PI/2);ctx.fillStyle=t.type==='cannon'?'#c8b899':'#3c4c43';ctx.fillRect(2,-4,23,8);ctx.fillStyle='#e4dcc2';ctx.beginPath();ctx.arc(0,0,7,0,7);ctx.fill();ctx.restore()}
+function drawEnemy(e){ctx.fillStyle=e.boss?'#633f38':'#a75b50';ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,7);ctx.fill();ctx.strokeStyle='#4b3430';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#e4d8b6';ctx.beginPath();ctx.arc(e.x-3,e.y-2,2,0,7);ctx.arc(e.x+4,e.y-2,2,0,7);ctx.fill();ctx.fillStyle='#4b3d37';ctx.fillRect(e.x-e.r,e.y-e.r-8,e.r*2,4);ctx.fillStyle='#d8b05c';ctx.fillRect(e.x-e.r,e.y-e.r-8,e.r*2*(e.hp/e.maxHp),4)}
+let hover=null;canvas.addEventListener('pointermove',e=>{let r=canvas.getBoundingClientRect();hover={x:e.clientX-r.left,y:e.clientY-r.top}});canvas.addEventListener('pointerleave',()=>hover=null);
+canvas.addEventListener('pointerdown',e=>{if(gameOver)return;let r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(selected){const ty=types[selected];if(coins<ty.cost)return;if(onPath(x,y)||towers.some(t=>dist(t,{x,y})<42)){return}towers.push({x,y,type:selected,cool:.2,angle:-Math.PI/2});coins-=ty.cost;updateUI()}});
+function onPath(x,y){const p=pts();for(let i=1;i<p.length;i++){let ax=p[i-1].x,ay=p[i-1].y,bx=p[i].x,by=p[i].y,l2=(bx-ax)**2+(by-ay)**2,t=Math.max(0,Math.min(1,((x-ax)*(bx-ax)+(y-ay)*(by-ay))/l2)),px=ax+t*(bx-ax),py=ay+t*(by-ay);if(Math.hypot(x-px,y-py)<Math.min(W,H)*.065)return true}return false}
+document.querySelectorAll('.towerCard').forEach(b=>b.onclick=()=>{document.querySelectorAll('.towerCard').forEach(q=>q.classList.remove('active'));b.classList.add('active');selected=b.dataset.type});
+document.querySelectorAll('.speed button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.speed button').forEach(q=>q.classList.remove('active'));b.classList.add('active');speed=+b.dataset.speed});
+document.getElementById('startWave').onclick=startWave;document.getElementById('restart').onclick=()=>location.reload();
+function updateUI(){document.getElementById('lives').textContent=lives;document.getElementById('coins').textContent=coins;document.getElementById('wave').textContent=String(wave).padStart(2,'0')+' / 12';document.getElementById('waveName').textContent='WAVE '+wave}
+function endGame(win){gameOver=true;document.getElementById('message').style.display='block';document.getElementById('msgTitle').textContent=win?'Victory!':'Fortress Fallen';document.getElementById('msgText').textContent=win?'The realm is safe—for now.':'The raiders broke through.';document.getElementById('restart').textContent=win?'Play Again':'Try Again'}
+let last=performance.now();function loop(now){let dt=(now-last)/1000;last=now;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);updateUI();
+</script>
+</body>
+</html>
